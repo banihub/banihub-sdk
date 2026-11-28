@@ -1,0 +1,70 @@
+{
+  "info": {
+    "name": "BaniHub API v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Official Postman collection for BaniHub Email Delivery API v1 (https://api.banihub.com)"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.banihub.com/api/v1"
+    },
+    {
+      "key": "api_key",
+      "value": "YOUR_BANIHUB_API_KEY"
+    }
+  ],
+  "item": [
+    {
+      "name": "Send Transactional Email",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{api_key}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "order-12345-receipt" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/emails/send",
+          "host": ["{{base_url}}"],
+          "path": ["emails", "send"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"from_email\": \"noreply@yourdomain.com\",\n  \"to_email\": \"customer@example.com\",\n  \"subject\": \"Your Verification Code\",\n  \"html_body\": \"<p>Your code is <strong>123456</strong>.</p>\",\n  \"opt_in_confirmed\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Get Workspace Stats",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{api_key}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/stats",
+          "host": ["{{base_url}}"],
+          "path": ["stats"]
+        }
+      }
+    },
+    {
+      "name": "List Email Templates",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{api_key}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/templates",
+          "host": ["{{base_url}}"],
+          "path": ["templates"]
+        }
+      }
+    }
+  ]
+}

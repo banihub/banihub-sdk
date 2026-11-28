@@ -1,0 +1,89 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BaniHub Email Delivery API",
+    "version": "1.0.0",
+    "description": "Transactional Email API v1 with Idempotency-Key support, rate-limit headers, scoped API keys, and signed outbound webhooks."
+  },
+  "servers": [
+    {
+      "url": "https://api.banihub.com/api/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/emails/send": {
+      "post": {
+        "summary": "Queue a transactional or batch email",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 128 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["from_email", "subject", "html_body", "opt_in_confirmed"],
+                "properties": {
+                  "from_email": { "type": "string", "format": "email" },
+                  "to_email": { "type": "string", "format": "email" },
+                  "to_emails": { "type": "array", "items": { "type": "string", "format": "email" } },
+                  "cc": { "type": "string", "format": "email" },
+                  "bcc": { "type": "string", "format": "email" },
+                  "reply_to": { "type": "string", "format": "email" },
+                  "subject": { "type": "string" },
+                  "html_body": { "type": "string" },
+                  "opt_in_confirmed": { "type": "boolean" },
+                  "categories": { "type": "array", "items": { "type": "string" } },
+                  "substitutions": { "type": "object" },
+                  "send_at": { "type": "string", "format": "date-time" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": { "description": "Accepted and queued on transactional priority queue" },
+          "401": { "description": "Invalid or expired API key" },
+          "403": { "description": "Missing scope or IP not in allowlist" },
+          "422": { "description": "Validation error or unverified sender domain" },
+          "503": { "description": "Platform maintenance or global send pause" }
+        }
+      }
+    },
+    "/stats": {
+      "get": {
+        "summary": "Get workspace delivery & engagement telemetry",
+        "responses": {
+          "200": { "description": "Delivery statistics returned" }
+        }
+      }
+    },
+    "/templates": {
+      "get": {
+        "summary": "List saved email templates",
+        "responses": {
+          "200": { "description": "Templates list returned" }
+        }
+      }
+    }
+  }
+}
